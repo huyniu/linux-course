@@ -32,6 +32,8 @@ services:
       - /usr/lib/jvm/java-17-openjdk-amd64:/opt/jdk-17:ro
       # JDK cua Ubuntu tro file cau hinh bao mat (java.security) sang /etc, can mount kem
       - /etc/java-17-openjdk:/etc/java-17-openjdk:ro
+      # cacerts cua JDK cung la symlink sang kho chung chi Java cua he thong; thieu thi Gradle khong goi HTTPS duoc
+      - /etc/ssl/certs/java:/etc/ssl/certs/java:ro
       # Bo dem Gradle (wrapper + thu vien) giu lai giua cac lan build. Dung thu muc rieng cho runner,
       # khong dung chung ~/.gradle cua host vi Gradle khong khoa file duoc giua cac tien trinh khac container.
       - /opt/runner-cache/gradle:/root/.gradle
