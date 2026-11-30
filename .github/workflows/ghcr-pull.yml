@@ -5,7 +5,8 @@ on:
     paths:
       - '.github/workflows/ghcr-pull.yml'
 
-# GITHUB_TOKEN mac dinh khong co quyen doc package, phai khai bao ro
+# GITHUB_TOKEN mac dinh khong co quyen doc package, phai khai bao ro.
+# Package private con phai cap quyen cho repo: Package settings > Manage Actions access > linux-course (Read).
 permissions:
   contents: read
   packages: read
