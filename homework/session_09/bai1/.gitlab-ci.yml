@@ -1,0 +1,15 @@
+# Loi 1 (da sua): "stages" phai la MANG (danh sach), khong phai chuoi.
+# Loi 2 (da sua): thieu "image" -> runner dung image mac dinh khong co Java,
+#                 ./gradlew bao loi khong tim thay lenh java ("command not found").
+stages:
+  - build_app
+
+build_job:
+  stage: build_app
+  # Image co san JDK 17 (kem Gradle). ./gradlew se tu tai dung phien ban Gradle cua du an.
+  image: gradle:8.14-jdk17
+  before_script:
+    # Loi phu thuong gap: gradlew commit tu Windows mat quyen thuc thi -> "Permission denied"
+    - chmod +x ./gradlew
+  script:
+    - ./gradlew clean build -x test
