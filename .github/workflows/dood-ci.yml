@@ -1,0 +1,25 @@
+name: DooD - Docker build on self-hosted runner
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'cicd/cart-service/**'
+      - 'cicd/restaurant-service/runner/**'
+      - '.github/workflows/dood-ci.yml'
+
+jobs:
+  docker-build:
+    # Runner tu quan ly (container), goi Docker daemon cua may host qua /var/run/docker.sock
+    runs-on: [self-hosted, linux, quickbite-restaurant]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Docker info
+        run: docker info --format 'Server {{.ServerVersion}} | OS {{.OperatingSystem}} | Containers {{.Containers}} | Images {{.Images}}'
+
+      - name: Docker build cart-service
+        run: docker build -t cart-service:ci-${{ github.run_number }} cicd/cart-service
+
+      - name: List built image
+        run: docker images cart-service
