@@ -1,0 +1,8 @@
+# Ban single-stage CHI DUNG DE SO SANH dung luong voi Dockerfile multi-stage:
+# image cuoi cung chua ca JDK, Gradle, thu vien va ma nguon.
+FROM eclipse-temurin:17-jdk-alpine
+WORKDIR /app
+COPY . .
+RUN ./gradlew bootJar && cp build/libs/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
