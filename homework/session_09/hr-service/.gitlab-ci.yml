@@ -1,6 +1,7 @@
 stages:
   - test
   - build
+  - dockerize
 
 # Stage test: chay Unit/Integration Test voi PostgreSQL that chay song song
 test_job:
@@ -37,3 +38,28 @@ build_job:
     paths:
       - build/libs/*.jar
     expire_in: 1 day
+
+# Stage dockerize: dong goi JAR (artifact cua build_job) thanh Docker image va day len Docker Hub
+dockerize_job:
+  stage: dockerize
+  image: docker:28
+  services:
+    # Docker-in-Docker: GitLab Runner khoi dong mot Docker daemon rieng cho job
+    - docker:28-dind
+  variables:
+    # dind tu sinh chung chi TLS vao /certs; docker CLI ket noi daemon qua TLS
+    DOCKER_TLS_CERTDIR: "/certs"
+    IMAGE_NAME: "$DOCKER_USERNAME/hr-service"
+  # Lay file JAR tu artifacts cua build_job
+  dependencies:
+    - build_job
+  # Chi day image khi chay tren nhanh mac dinh (main)
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - ls -la build/libs/
+    # DOCKER_USERNAME va DOCKER_PASSWORD la CI/CD Variables (Masked) cai dat tren GitLab, khong viet trong file nay
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - docker build -t "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" -t "$IMAGE_NAME:latest" .
+    - docker push "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA"
+    - docker push "$IMAGE_NAME:latest"

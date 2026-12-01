@@ -1,0 +1,3 @@
+# Build context chi can file JAR, bo qua ma nguon va cache de build nhanh hon
+*
+!build/libs/*.jar
