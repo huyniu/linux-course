@@ -1,0 +1,17 @@
+
+# BEGIN UFW AND DOCKER
+# Docker publish cong (-p) bang luat NAT + FORWARD rieng, di vong qua chain INPUT cua UFW.
+# Chain DOCKER-USER duoc Docker goi TRUOC cac luat cua no -> dat chinh sach firewall cho container tai day.
+*filter
+:DOCKER-USER - [0:0]
+# Goi tra loi cua ket noi da thiet lap: cho qua
+-A DOCKER-USER -i eth0 -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+# Ket noi moi tu ngoai vao container: chi cho phep cong da mo tren UFW (8080).
+# Dung --ctorigdstport vi sau DNAT cong dich da doi thanh cong ben trong container (80).
+-A DOCKER-USER -i eth0 -p tcp -m conntrack --ctorigdstport 8080 -j RETURN
+# Moi ket noi moi khac tu ngoai vao container: chan
+-A DOCKER-USER -i eth0 -j DROP
+# Traffic noi bo giua cac container / tu container ra ngoai: giu nguyen
+-A DOCKER-USER -j RETURN
+COMMIT
+# END UFW AND DOCKER

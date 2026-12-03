@@ -1,0 +1,23 @@
+services:
+  quickbite-vps:
+    build: .
+    image: quickbite-vps:22.04
+    container_name: quickbite-vps
+    hostname: quickbite-vps
+    # Can quyen day du de chay systemd, UFW (iptables) va Docker ben trong "VPS"
+    privileged: true
+    cgroup: host
+    tmpfs:
+      - /run
+      - /run/lock
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - vps-docker:/var/lib/docker
+    ports:
+      - "2222:22"     # SSH
+      - "8080:8080"   # ung dung
+      - "8081:8081"   # cong dung de thu firewall
+    restart: unless-stopped
+
+volumes:
+  vps-docker:
