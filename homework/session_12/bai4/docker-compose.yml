@@ -1,0 +1,9 @@
+services:
+  backend:
+    image: my-spring-boot-app:latest
+    ports:
+      # Chi publish cong 8080 tren dia chi loopback cua may chu.
+      # Docker chi tao luat DNAT cho dich 127.0.0.1 -> nguoi ngoai goi <IP-public>:8080 khong toi duoc container,
+      # con Nginx tren cung may chu van proxy_pass http://127.0.0.1:8080 binh thuong.
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped

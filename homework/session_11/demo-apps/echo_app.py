@@ -9,7 +9,9 @@ Cach chay: python3 echo_app.py <ten-dich-vu> <cong>
 """
 import json
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 SERVICE = sys.argv[1]
 PORT = int(sys.argv[2])
@@ -30,6 +32,12 @@ STATIC_FILES = {
 
 class Handler(BaseHTTPRequestHandler):
     def _reply(self):
+        # Ghi log ngay khi nhan request (de dem so lan backend bi goi)
+        sys.stderr.write("%s RECEIVED %s %s\n" % (SERVICE, self.command, self.path))
+        # ?delay=N: gia lap tac vu xu ly lau (vd. export bao cao mat N giay)
+        query = parse_qs(urlparse(self.path).query)
+        if "delay" in query:
+            time.sleep(int(query["delay"][0]))
         if self.path in STATIC_FILES:
             content_type, data = STATIC_FILES[self.path]
             self.send_response(200)
@@ -58,6 +66,12 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     do_GET = do_POST = do_PUT = _reply
+
+    def do_HEAD(self):
+        # HEAD (curl -I): chi tra status + header, khong co body
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
 
     def log_message(self, fmt, *args):
         sys.stderr.write("%s %s\n" % (SERVICE, fmt % args))
