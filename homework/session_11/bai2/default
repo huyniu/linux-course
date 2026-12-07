@@ -1,0 +1,35 @@
+# /etc/nginx/sites-available/default
+# Bai 2: Path-based routing - /api/ toi API Gateway (8080), con lai toi Frontend (3000), cung domain cong 80
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name domain.com www.domain.com;
+
+    # Header chung cho ca 2 location: giu thong tin request goc khi proxy
+    proxy_set_header Host $host;                                   # ten mien nguoi dung goi
+    proxy_set_header X-Real-IP $remote_addr;                       # IP client ket noi toi Nginx
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;   # chuoi IP qua cac proxy
+    proxy_set_header X-Forwarded-Proto $scheme;                    # http hay https
+    proxy_http_version 1.1;
+
+    # Moi request bat dau bang /api/ -> Backend API Gateway
+    # proxy_pass KHONG co duong dan nen URI giu nguyen: /api/orders -> http://127.0.0.1:8080/api/orders
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    # Con lai (/, /about, /products, ...) -> Frontend React
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        # proxy_set_header trong location ghi de toan bo header khai bao o cap server,
+        # nen phai khai bao lai cac header chung
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

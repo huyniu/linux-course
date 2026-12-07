@@ -1,0 +1,27 @@
+# /etc/nginx/sites-available/default
+# Bai 1: Reverse proxy co ban - moi request vao cong 80 duoc chuyen toi ung dung React o cong 3000
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name domain.com www.domain.com;
+
+    location / {
+        # Chuyen tiep request toi ung dung chay noi bo o cong 3000.
+        # Dung 127.0.0.1 thay vi "localhost": localhost co the phan giai ra ca ::1 (IPv6),
+        # trong khi ung dung chi nghe IPv4 -> Nginx thu ::1 truoc, ghi loi roi moi thu 127.0.0.1.
+        proxy_pass http://127.0.0.1:3000;
+
+        # Giu thong tin request goc cho ung dung phia sau
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # HTTP/1.1 + header Upgrade de ho tro WebSocket (hot reload cua React dev server)
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
