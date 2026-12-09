@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'backend'
+    # Spring Boot Actuator xuat metric o /actuator/prometheus, khong phai /metrics mac dinh cua Prometheus
+    metrics_path: /actuator/prometheus
+    static_configs:
+      # Prometheus chay trong container: "localhost" la chinh container do.
+      # host.docker.internal tro ve may chu (Host), noi Backend dang chay o cong 8080.
+      - targets: ['host.docker.internal:8080']

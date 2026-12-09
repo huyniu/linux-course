@@ -1,0 +1,33 @@
+services:
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    command:
+      # Doc thong so tu thu muc cua MAY CHU duoc mount vao, khong phai cua container
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    volumes:
+      - /proc:/host/proc:ro     # CPU, RAM, load, tien trinh, mang cua kernel may chu
+      - /sys:/host/sys:ro       # thong tin phan cung, nhiet do, thiet bi
+      - /:/rootfs:ro            # he thong file goc -> dung luong o cung that
+    pid: host                   # nhin thay tien trinh cua may chu
+    restart: unless-stopped
+    # KHONG publish cong 9100 ra ngoai: Prometheus goi qua mang noi bo cua Docker (node-exporter:9100)
+    expose:
+      - "9100"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped

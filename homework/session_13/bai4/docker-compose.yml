@@ -1,0 +1,28 @@
+services:
+  ecommerce-api:
+    image: ecommerce-api:1.0          # image Spring Boot (build tu ../ecommerce-api)
+    container_name: ecommerce-api
+    restart: unless-stopped
+    # KHONG publish cong 8080: chi Prometheus (cung mang noi bo) can goi vao /actuator/prometheus
+    expose:
+      - "8080"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-lifecycle         # bat API POST /-/reload de nap lai cau hinh khong can restart
+    volumes:
+      # Bind mount file cau hinh tu may chu vao container (chi doc)
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      # Mo 9090 cho Dev xem dashboard. Chi tren 127.0.0.1 de khong lo ra Internet (Docker vuot qua UFW);
+      # Dev truy cap qua SSH tunnel: ssh -L 9090:127.0.0.1:9090 deploy@<VPS>
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - ecommerce-api
+    restart: unless-stopped
+
+# Khong khai bao networks: Compose tu tao mang mac dinh "<ten-thu-muc>_default" cho ca 2 service,
+# trong do moi service goi nhau bang ten service (DNS noi bo cua Docker).

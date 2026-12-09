@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: ecommerce-api
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Chi mo cac endpoint can cho giam sat. Khong mo "*".
+        include: health,info,prometheus
+        # Chan ro rang cac endpoint nguy hiem, du sau nay ai do lo tay them "*" vao include
+        exclude: shutdown,env,heapdump,threaddump,configprops,beans,loggers
+  endpoint:
+    shutdown:
+      # Khong cho phep tat ung dung qua HTTP
+      access: none
+    health:
+      show-details: never
+  metrics:
+    tags:
+      # Gan nhan "application" cho moi metric de loc tren Prometheus/Grafana
+      application: ${spring.application.name}
